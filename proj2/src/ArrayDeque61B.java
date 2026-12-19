@@ -1,19 +1,42 @@
 import java.util.List;
 
-public class ArrayDeque61B implements Deque61B<T> {
+public class ArrayDeque61B<T> implements Deque61B<T> {
 
-    T[] arr;
-    int front;
-    int next;
-    int size;
+    private T[] arr;
+    private int first;
+    private int last;
+    private int size;
+    private int length;
+    private int firstStep;
+    private int lastStep;
 
+    //  How to make the AList circular?
+    //
     public ArrayDeque61B() {
-        T[] arr = new T[100];
-        this.arr = arr;
+        this.arr = (T[]) new Object[8];
 
-        front = 50;
-        next = 51;
+        first = 0;
+        last = 1;
         size = 0;
+        length = 8;
+        firstStep = 0;
+        lastStep = 0;
+    }
+
+    private void expand() {
+        int newLen = length * 2;
+        T[] newArr = (T[]) new Object[newLen];
+        int newFirst = (-firstStep + newLen) % newLen;
+
+        // 按first逆序重建
+        for (int i = 0; i < size; i++) {
+            newArr[(newFirst + 1 + i) % newLen] = arr[(first + 1 + i) % length];
+        }
+
+        arr = newArr;
+        length = newLen;
+        first = newFirst;
+        last = lastStep % newLen;
     }
 
 
@@ -24,7 +47,15 @@ public class ArrayDeque61B implements Deque61B<T> {
      */
     @Override
     public void addFirst(T x) {
-
+        if (size < length) {
+            arr[first] = x;
+            first = (first -1 + length) % length;
+            size++;
+            firstStep++;
+        } else {    // first == last - 1
+            expand();
+            addFirst(x);
+        }
     }
 
     /**
@@ -132,5 +163,13 @@ public class ArrayDeque61B implements Deque61B<T> {
     @Override
     public T getRecursive(int index) {
         return null;
+    }
+
+    public static void main(String[] args) {
+        ArrayDeque61B<Integer> myAList = new ArrayDeque61B();
+        for (int i = 0; i < 11; i++) {
+            myAList.addFirst(1);
+        }
+        myAList.expand();
     }
 }
