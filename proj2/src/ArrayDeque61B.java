@@ -1,42 +1,55 @@
+import java.util.ArrayList;
 import java.util.List;
 
 public class ArrayDeque61B<T> implements Deque61B<T> {
 
     private T[] arr;
-    private int first;
-    private int last;
+    private int nextFirst;
+    private int nextLast;
     private int size;
     private int length;
-    private int firstStep;
-    private int lastStep;
+
 
     //  How to make the AList circular?
     //
     public ArrayDeque61B() {
         this.arr = (T[]) new Object[8];
 
-        first = 0;
-        last = 1;
+        nextFirst = 0;
+        nextLast = 1;
         size = 0;
         length = 8;
-        firstStep = 0;
-        lastStep = 0;
     }
 
     private void expand() {
-        int newLen = length * 2;
-        T[] newArr = (T[]) new Object[newLen];
-        int newFirst = (-firstStep + newLen) % newLen;
+        T[] newArr = (T[]) new Object[length * 2];
 
         // 按first逆序重建
         for (int i = 0; i < size; i++) {
-            newArr[(newFirst + 1 + i) % newLen] = arr[(first + 1 + i) % length];
+            newArr[i] = arr[(nextFirst + 1 + i + length) % length];
         }
 
         arr = newArr;
-        length = newLen;
-        first = newFirst;
-        last = lastStep % newLen;
+        length = length * 2;
+        nextFirst = length - 1;
+        nextLast = size;
+    }
+
+    public int testResizeHelper() {
+        return length;
+    }
+
+    private void shrink() {
+        T[] newArr = (T[]) new Object[length / 2];
+
+        for (int i = 0; i < size; i++) {
+            newArr[i] = arr[(nextFirst + 1 + i + length) % length];
+        }
+
+        arr = newArr;
+        length = length / 2;
+        nextFirst = length - 1;
+        nextLast = size;
     }
 
 
@@ -47,15 +60,13 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public void addFirst(T x) {
-        if (size < length) {
-            arr[first] = x;
-            first = (first -1 + length) % length;
-            size++;
-            firstStep++;
-        } else {    // first == last - 1
+        if (size == length) {
             expand();
-            addFirst(x);
         }
+
+        arr[nextFirst] = x;
+        nextFirst = (nextFirst - 1 + length) % length;
+        size++;
     }
 
     /**
@@ -65,7 +76,13 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public void addLast(T x) {
+        if (size == length) {
+            expand();
+        }
 
+        arr[nextLast] = x;
+        nextLast = (nextLast + 1 + length) % length;
+        size++;
     }
 
     /**
@@ -75,7 +92,11 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public List<T> toList() {
-        return List.of();
+        ArrayList<T> returnList = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            returnList.add(arr[(nextFirst + 1 + i + length) % length]);
+        }
+        return returnList;
     }
 
     /**
@@ -85,7 +106,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public boolean isEmpty() {
-        return false;
+        return size == 0;
     }
 
     /**
@@ -95,7 +116,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public int size() {
-        return 0;
+        return size;
     }
 
     /**
@@ -105,7 +126,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T getFirst() {
-        return null;
+        return arr[(nextFirst + 1 + length) % length];
     }
 
     /**
@@ -115,7 +136,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T getLast() {
-        return null;
+        return arr[(nextLast - 1 + length) % length];
     }
 
     /**
@@ -125,7 +146,19 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T removeFirst() {
-        return null;
+        T oldFirst = getFirst();
+
+        if (!isEmpty()) {
+            arr[(nextFirst + 1 + length) % length] = null;
+            nextFirst = (nextFirst + 1 + length) % length;
+            size--;
+        }
+
+        if (length > 32 && size * 4 < length) {
+            shrink();
+        }
+
+        return oldFirst;
     }
 
     /**
@@ -135,7 +168,19 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T removeLast() {
-        return null;
+        T oldLast = getLast();
+
+        if (!isEmpty()) {
+            arr[(nextLast - 1 + length) % length] = null;
+            nextLast = (nextLast - 1 + length) % length;
+            size--;
+        }
+
+        if (length > 32 && size * 4 < length) {
+            shrink();
+        }
+
+        return oldLast;
     }
 
     /**
@@ -149,6 +194,14 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T get(int index) {
+        if (index <= size - 1 && index >= -size) {
+            if (index >= 0) {
+                return arr[(nextFirst + 1 + index + length) % length];
+            }
+            if (index < 0) {
+                return arr[(nextLast + index + length) % length];
+            }
+        }
         return null;
     }
 
@@ -162,14 +215,13 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T getRecursive(int index) {
-        return null;
+        return get(index);
     }
 
     public static void main(String[] args) {
-        ArrayDeque61B<Integer> myAList = new ArrayDeque61B();
-        for (int i = 0; i < 11; i++) {
-            myAList.addFirst(1);
+        ArrayDeque61B<Integer> myAList = new ArrayDeque61B<>();
+        for (int i = 0; i < 20; i++) {
+            myAList.addFirst(i);
         }
-        myAList.expand();
     }
 }
