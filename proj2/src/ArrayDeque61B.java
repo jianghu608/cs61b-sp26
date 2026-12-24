@@ -7,7 +7,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
     private int nextFirst;
     private int nextLast;
     private int size;
-    private int length;
+    private int capacity;
 
 
     //  How to make the AList circular?
@@ -18,37 +18,37 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
         nextFirst = 0;
         nextLast = 1;
         size = 0;
-        length = 8;
+        capacity = 8;
     }
 
     private void expand() {
-        T[] newArr = (T[]) new Object[length * 2];
+        T[] newArr = (T[]) new Object[capacity * 2];
 
         // 按first逆序重建
         for (int i = 0; i < size; i++) {
-            newArr[i] = arr[(nextFirst + 1 + i + length) % length];
+            newArr[i] = arr[(nextFirst + 1 + i + capacity) % capacity];
         }
 
         arr = newArr;
-        length = length * 2;
-        nextFirst = length - 1;
+        capacity = capacity * 2;
+        nextFirst = capacity - 1;
         nextLast = size;
     }
 
     public int testResizeHelper() {
-        return length;
+        return capacity;
     }
 
     private void shrink() {
-        T[] newArr = (T[]) new Object[length / 2];
+        T[] newArr = (T[]) new Object[capacity / 2];
 
         for (int i = 0; i < size; i++) {
-            newArr[i] = arr[(nextFirst + 1 + i + length) % length];
+            newArr[i] = arr[(nextFirst + 1 + i + capacity) % capacity];
         }
 
         arr = newArr;
-        length = length / 2;
-        nextFirst = length - 1;
+        capacity = capacity / 2;
+        nextFirst = capacity - 1;
         nextLast = size;
     }
 
@@ -60,12 +60,12 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public void addFirst(T x) {
-        if (size == length) {
+        if (size == capacity) {
             expand();
         }
 
         arr[nextFirst] = x;
-        nextFirst = (nextFirst - 1 + length) % length;
+        nextFirst = (nextFirst - 1 + capacity) % capacity;
         size++;
     }
 
@@ -76,12 +76,12 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public void addLast(T x) {
-        if (size == length) {
+        if (size == capacity) {
             expand();
         }
 
         arr[nextLast] = x;
-        nextLast = (nextLast + 1 + length) % length;
+        nextLast = (nextLast + 1 + capacity) % capacity;
         size++;
     }
 
@@ -94,7 +94,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
     public List<T> toList() {
         ArrayList<T> returnList = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            returnList.add(arr[(nextFirst + 1 + i + length) % length]);
+            returnList.add(arr[(nextFirst + 1 + i + capacity) % capacity]);
         }
         return returnList;
     }
@@ -126,7 +126,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T getFirst() {
-        return arr[(nextFirst + 1 + length) % length];
+        return arr[(nextFirst + 1 + capacity) % capacity];
     }
 
     /**
@@ -136,7 +136,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T getLast() {
-        return arr[(nextLast - 1 + length) % length];
+        return arr[(nextLast - 1 + capacity) % capacity];
     }
 
     /**
@@ -149,12 +149,12 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
         T oldFirst = getFirst();
 
         if (!isEmpty()) {
-            arr[(nextFirst + 1 + length) % length] = null;
-            nextFirst = (nextFirst + 1 + length) % length;
+            arr[(nextFirst + 1 + capacity) % capacity] = null;
+            nextFirst = (nextFirst + 1 + capacity) % capacity;
             size--;
         }
 
-        if (length > 32 && size * 4 < length) {
+        if (capacity > 32 && size * 4 < capacity) {
             shrink();
         }
 
@@ -171,12 +171,12 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
         T oldLast = getLast();
 
         if (!isEmpty()) {
-            arr[(nextLast - 1 + length) % length] = null;
-            nextLast = (nextLast - 1 + length) % length;
+            arr[(nextLast - 1 + capacity) % capacity] = null;
+            nextLast = (nextLast - 1 + capacity) % capacity;
             size--;
         }
 
-        if (length > 32 && size * 4 < length) {
+        if (capacity > 32 && size * 4 < capacity) {
             shrink();
         }
 
@@ -196,10 +196,10 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
     public T get(int index) {
         if (index <= size - 1 && index >= -size) {
             if (index >= 0) {
-                return arr[(nextFirst + 1 + index + length) % length];
+                return arr[(nextFirst + 1 + index + capacity) % capacity];
             }
             if (index < 0) {
-                return arr[(nextLast + index + length) % length];
+                return arr[(nextLast + index + capacity) % capacity];
             }
         }
         return null;
